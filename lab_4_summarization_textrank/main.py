@@ -49,8 +49,8 @@ class Sentence:
             raise IncorrectArgumentError("Incorrect input value")
         self._text = text
         self._position = position
-        self._preprocessed: tuple[str, ...] = ()
-        self._encoded: tuple[int, ...] = ()
+        self._preprocessed = tuple()
+        self._encoded = tuple()
 
     def __eq__(self, other: object) -> bool:
         """
@@ -259,17 +259,27 @@ class SentencePreprocessor:
         if not isinstance(text, str):
             raise IncorrectArgumentError("Incorrect input value")
 
-        preprocess_text = text
-        while "  " in preprocess_text or "\n" in preprocess_text:
-            preprocess_text = preprocess_text.replace("  ", " ").strip()
-            preprocess_text = preprocess_text.replace("\n", " ")
+        preprocess_text = " ".join(text.replace("\n", " ").split())
 
-        for punc in [". ", "? ", "! "]:
-            preprocess_text = preprocess_text.replace(punc, f"{punc}~ ")
+        symbols = []
+        for i, symbol in enumerate(preprocess_text):
+            if i + 2 < len(preprocess_text):
+                if all([symbol in [".", "?", "!"],
+                    preprocess_text[i + 1] == " ",
+                    preprocess_text[i + 2].isupper()]):
+                    symbols.append(symbol)
+                    symbols.append("~")
+                    symbols.append(" ")
+                    continue
+            symbols.append(symbol)
+
+        preprocess_text = "".join(symbols)
+
+        tokens = [token for token in preprocess_text.split("~ ") if token.strip()]
 
         return tuple(Sentence(i.strip(), position)
-                    for position, i
-                    in enumerate(preprocess_text.split("~ ")))
+            for position, i
+            in enumerate(tokens))
 
     def get_sentences(self, text: str) -> tuple[Sentence, ...]:
         """
@@ -510,10 +520,10 @@ class TextGraph:
         if vertex not in self._vertices:
             raise TextGraphError("No such vertex found")
 
-        index = self._vertices.index(vertex)
+        row = self._vertices.index(vertex)
         summ = []
-        for idx, similarity in enumerate(self._matrix[index]):
-            if similarity and index != idx:
+        for column, similarity in enumerate(self._matrix[row]):
+            if similarity and row != column:
                 summ.append(similarity)
         return len(summ)
 
@@ -565,7 +575,7 @@ class TextGraph:
             raise IncorrectArgumentError("Incorrect input value")
 
         if not self._matrix:
-            raise TextGraphError
+            raise TextGraphError('No vertices in graph')
 
         corpus_of_similarities = {}
         for idx, row in enumerate(self._matrix):
@@ -762,15 +772,16 @@ class TextRankSummarizer(NaiveSummarizer):
 
         for _ in range(self._max_iter):
             prev_score = self._scores.copy()
-            for vertic in vertices:
+            self._scores = {}
+            for vertex in vertices:
                 adj_edjes = []
-                for next_vertic in vertices:
-                    if vertic == next_vertic:
+                for next_vertex in vertices:
+                    if vertex == next_vertex:
                         continue
-                    if self._graph.get_similarity_score(vertic, next_vertic) <= 0:
+                    if self._graph.get_similarity_score(vertex, next_vertex) <= 0:
                         continue
-                    adj_edjes.append(next_vertic)
-                self._update_vertex_score(vertic, adj_edjes, prev_score)
+                    adj_edjes.append(next_vertex)
+                self._update_vertex_score(vertex, adj_edjes, prev_score)
 
             summ = 0.0
             for v in vertices:
