@@ -472,7 +472,6 @@ class TextGraph:
 
         if vertex not in self._vertices:
             self._vertices.append(vertex)
-
             if not self._matrix:
                 self._matrix.append([0.0])
             else:
@@ -659,8 +658,8 @@ class NaiveSummarizer:
         for sentence in ordered_sentences:
             if not text:
                 text = f"{sentence.get_text()}"
-            else:
-                text = f"{text}\n{sentence.get_text()}"
+                continue
+            text = f"{text}\n{sentence.get_text()}"
 
         return text
 
@@ -785,8 +784,7 @@ class TextRankSummarizer(NaiveSummarizer):
 
             summ = 0.0
             for v in vertices:
-                diff = abs(prev_score[v] - self._scores[v])
-                summ += diff
+                summ += abs(prev_score[v] - self._scores[v])
 
             if summ <= self._convergence_threshold:
                 break
