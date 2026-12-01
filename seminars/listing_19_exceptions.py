@@ -198,10 +198,6 @@ class NegativeNumberError(Exception):
         value (int)
         description (str)
     """
-    def __init__(self, value, description):
-        super().__init__(description)
-        self.value = value
-        self.description = description
 
     # student implementation goes here
 
@@ -213,13 +209,10 @@ def square_number(n: int) -> int:
     Raise NegativeNumberError if n < 0.
     """
     # student implementation goes here
-    if n < 0:
-        raise NegativeNumberError(n, 'error')
-    return n * n
 
 
-print(square_number(5))
-print(square_number(-3))
+# square_number(5) → 25
+# square_number(-3) → raises NegativeNumberError
 
 
 # Task 4:
