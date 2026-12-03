@@ -288,10 +288,10 @@ class SentencePreprocessor:
             raise IncorrectArgumentError("Incorrect input value")
 
         preprocess_text = " ".join(text.replace("\n", " ").split())
-        preprocess_text = re.split(r"(?<=[.!?])\s+", preprocess_text)
+        preprocessed_text = re.split(r"(?<=[.!?])\s+", preprocess_text)
 
         sentences = []
-        for token in preprocess_text:
+        for token in preprocessed_text:
             first_letter = next(iter([a for a in token if a.isalpha()]), "")
             if first_letter and first_letter.islower() and sentences:
                 sentences[-1] = f"{sentences[-1]} {token}"
