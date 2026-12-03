@@ -41,7 +41,7 @@ def main() -> None:
     graph.build(result)
 
     summuriser_naive = NaiveSummarizer(graph)
-    summuriser_text_rank= TextRankSummarizer(graph)
+    summuriser_text_rank = TextRankSummarizer(graph)
     summuriser_text_rank.train()
 
     for idx, algorythm in enumerate((summuriser_naive, summuriser_text_rank), 1):
