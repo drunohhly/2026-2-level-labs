@@ -153,13 +153,15 @@ class Sentence:
         self._preprocessed = preprocessed_sentence
 
 
-def check_type(value: object, types: Sequence | Sentence):
+def check_type(value: object, types: type) -> None:
     '''Checks if the given object is given type'''
     if not isinstance(value, types):
         raise IncorrectArgumentError("Incorrect input value")
 
 
-def check_inner_types(value: object, types: Sequence | Sentence, inner_types: str | Sentence):
+def check_inner_types(value: object,
+                    types: type,
+                    inner_types: type) -> None:
     '''Checks if objects inside given object are given type'''
     check_type(value, types)
     if not all(isinstance(i, inner_types) for i in value):
@@ -678,7 +680,7 @@ class TextRankSummarizer(NaiveSummarizer):
         Returns:
             int: Number of vertices in the graph.
         """
-        return len(self._scores)
+        return len(self._graph.get_vertices())
 
     def __str__(self) -> str:
         """
