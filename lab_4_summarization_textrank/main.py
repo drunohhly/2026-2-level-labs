@@ -153,31 +153,16 @@ class Sentence:
         self._preprocessed = preprocessed_sentence
 
 
-def check_sequence(sequence: object) -> None:
-    """Checks if the given object is a Sequence"""
-    if not isinstance(sequence, Sequence):
+def check_type(value: object, types: Sequence | Sentence):
+    '''Checks if the given object is given type'''
+    if not isinstance(value, types):
         raise IncorrectArgumentError("Incorrect input value")
 
 
-def check_sentence(sentence: object) -> None:
-    """Checks if the given object is a Sentence"""
-    if not isinstance(sentence, Sentence):
-        raise IncorrectArgumentError("Incorrect input value")
-
-
-def check_str_sequence(sequence: object) -> None:
-    """Checks if the given object is a Sequence of strings"""
-    if not isinstance(sequence, Sequence):
-        raise IncorrectArgumentError("Incorrect input value")
-    if not all(isinstance(s, str) for s in sequence):
-        raise IncorrectArgumentError("Incorrect input value")
-
-
-def check_sentence_sequence(sequence: object) -> None:
-    """Checks if the given object is a Sequence of Sentences"""
-    if not isinstance(sequence, Sequence):
-        raise IncorrectArgumentError("Incorrect input value")
-    if not all(isinstance(s, Sentence) for s in sequence):
+def check_inner_types(value: object, types: Sequence | Sentence, inner_types: str | Sentence):
+    '''Checks if objects inside given object are given type'''
+    check_type(value, types)
+    if not all(isinstance(i, inner_types) for i in value):
         raise IncorrectArgumentError("Incorrect input value")
 
 
@@ -206,8 +191,8 @@ class SentencePreprocessor:
             stop_words (Sequence[str]): Insignificant words to remove from tokens.
             punctuation (Sequence[str]): Punctuation symbols to remove during text cleaning.
         """
-        check_str_sequence(stop_words)
-        check_str_sequence(punctuation)
+        check_inner_types(stop_words, Sequence, str)
+        check_inner_types(punctuation, Sequence, str)
 
         self._stop_words = stop_words
         self._punctuation = punctuation
@@ -248,7 +233,7 @@ class SentencePreprocessor:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to preprocess.
         """
-        check_sentence_sequence(sentences)
+        check_inner_types(sentences, Sequence, Sentence)
 
         for sentence in sentences:
             sentence.set_preprocessed(self.preprocess_text(sentence.get_text()))
@@ -263,7 +248,7 @@ class SentencePreprocessor:
         Returns:
             tuple[str, ...]: Sequence of tokens without stop words.
         """
-        check_str_sequence(tokens)
+        check_inner_types(tokens, Sequence, str)
 
         words = list(tokens)
         clean_words = []
@@ -369,7 +354,7 @@ class SentenceEncoder:
         Args:
             tokens (Sequence[str]): Sequence of string tokens.
         """
-        check_str_sequence(tokens)
+        check_inner_types(tokens, Sequence, str)
 
         for item in tokens:
             if item not in self._word2id:
@@ -385,7 +370,7 @@ class SentenceEncoder:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to encode.
         """
-        check_sentence_sequence(sentences)
+        check_inner_types(sentences, Sequence, Sentence)
 
         for sentence in sentences:
             tokens = sentence.get_preprocessed()
@@ -406,8 +391,8 @@ def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
     Returns:
         float: Jaccard similarity score between the two sequences.
     """
-    check_sequence(sequence)
-    check_sequence(other_sequence)
+    check_type(sequence, Sequence)
+    check_type(other_sequence, Sequence)
 
     if not all([sequence, other_sequence]):
         return 0.0
@@ -457,8 +442,8 @@ class TextGraph:
             vertex1 (Sentence): First vertex.
             vertex2 (Sentence): Second vertex.
         """
-        check_sentence(vertex1)
-        check_sentence(vertex2)
+        check_type(vertex1, Sentence)
+        check_type(vertex2, Sentence)
 
         if vertex2 == vertex1:
             raise TextGraphError("Vertexes must be different")
@@ -483,7 +468,7 @@ class TextGraph:
         Args:
             vertex (Sentence): Vertex to add to the graph.
         """
-        check_sentence(vertex)
+        check_type(vertex, Sentence)
 
         if vertex not in self._vertices:
             self._vertices.append(vertex)
@@ -502,7 +487,7 @@ class TextGraph:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to add.
         """
-        check_sentence_sequence(sentences)
+        check_inner_types(sentences, Sequence, Sentence)
 
         for sentence in sentences:
             self._add_vertex(sentence)
@@ -523,7 +508,7 @@ class TextGraph:
         Returns:
             int: Number of similar vertices.
         """
-        check_sentence(vertex)
+        check_type(vertex, Sentence)
 
         if vertex not in self._vertices:
             raise TextGraphError("No such vertex found")
@@ -555,8 +540,8 @@ class TextGraph:
         Returns:
             float: Similarity score between the two vertices.
         """
-        check_sentence(vertex1)
-        check_sentence(vertex2)
+        check_type(vertex1, Sentence)
+        check_type(vertex2, Sentence)
 
         for vertex in [vertex1, vertex2]:
             if vertex not in self._vertices:
@@ -736,8 +721,8 @@ class TextRankSummarizer(NaiveSummarizer):
             incidental_vertices (Sequence[Sentence]): Vertices related to the sentence.
             current_scores (dict[Sentence, float]): Current scores of all vertices.
         """
-        check_sentence(vertex)
-        check_sentence_sequence(incidental_vertices)
+        check_type(vertex, Sentence)
+        check_inner_types(incidental_vertices, Sequence, Sentence)
         if not isinstance(current_scores, dict):
             raise IncorrectArgumentError("Incorrect input value")
 
