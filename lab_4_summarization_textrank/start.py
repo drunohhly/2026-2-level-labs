@@ -40,11 +40,11 @@ def main() -> None:
     graph = TextGraph()
     graph.build(result)
 
-    summuriser_naive = NaiveSummarizer(graph)
-    summuriser_text_rank = TextRankSummarizer(graph)
-    summuriser_text_rank.train()
+    summariser_naive = NaiveSummarizer(graph)
+    summariser_text_rank = TextRankSummarizer(graph)
+    summariser_text_rank.train()
 
-    for idx, algorythm in enumerate((summuriser_naive, summuriser_text_rank), 1):
+    for idx, algorythm in enumerate((summariser_naive, summariser_text_rank), 1):
         print (f"{idx}. Summary: {algorythm.summarize(5)}")
     assert result
 

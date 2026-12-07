@@ -153,27 +153,45 @@ class Sentence:
         self._preprocessed = preprocessed_sentence
 
 
-def check_type(value: object, types: type) -> None:
-    '''Checks if the given object is given type'''
-    if not isinstance(value, types):
-        raise IncorrectArgumentError("Incorrect input value")
+def check_type(value: object, types: type) -> bool:
+    """Checks if the argument is an instance of the specified type.
+
+    Args:
+        value (object): The value to check
+        types (type): The type to check.
+
+    Returns:
+        bool: True if the value matches the type, otherwise False."""
+    return isinstance(value, types)
 
 
 def check_inner_types(value: object,
                     types: type,
-                    inner_types: type) -> None:
-    '''Checks if objects inside given object are given type'''
-    check_type(value, types)
-    if not all(isinstance(i, inner_types) for i in value):
-        raise IncorrectArgumentError("Incorrect input value")
+                    inner_types: type) -> bool:
+    """Checks if the given object is of a specific type and contains elements of another type.
+
+    Args:
+        value (object): The value to check
+        types (type): The expected type of the container
+        inner_types (type): The expected type inside the container
+
+    Returns:
+        bool: True if both the container and its elements match the excpected types,
+        otherwise False"""
+    if not check_type(value, types):
+        return False
+    return all(check_type(i, inner_types) for i in value)
 
 
-def check_number(n: object) -> None:
-    """Checks if the given object is a positive integer"""
-    if not isinstance(n, int):
-        raise IncorrectArgumentError("Incorrect input value")
-    if n <= 0:
-        raise IncorrectArgumentError("Incorrect input value")
+def check_number(n: object) -> bool:
+    """Validates that the argument is a positive integer
+
+    Args:
+        n (object): the object to validate
+
+    Returns:
+        bool: the result of validation"""
+    return isinstance(n, int) and n > 0 and not isinstance(n, bool)
 
 
 class SentencePreprocessor:
@@ -193,8 +211,9 @@ class SentencePreprocessor:
             stop_words (Sequence[str]): Insignificant words to remove from tokens.
             punctuation (Sequence[str]): Punctuation symbols to remove during text cleaning.
         """
-        check_inner_types(stop_words, Sequence, str)
-        check_inner_types(punctuation, Sequence, str)
+        if not all([check_inner_types(stop_words, Sequence, str),
+                    check_inner_types(punctuation, Sequence, str)]):
+            raise IncorrectArgumentError("Incorrect input value")
 
         self._stop_words = stop_words
         self._punctuation = punctuation
@@ -235,7 +254,8 @@ class SentencePreprocessor:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to preprocess.
         """
-        check_inner_types(sentences, Sequence, Sentence)
+        if not check_inner_types(sentences, Sequence, Sentence):
+            raise IncorrectArgumentError("Incorrect input value")
 
         for sentence in sentences:
             sentence.set_preprocessed(self.preprocess_text(sentence.get_text()))
@@ -250,7 +270,8 @@ class SentencePreprocessor:
         Returns:
             tuple[str, ...]: Sequence of tokens without stop words.
         """
-        check_inner_types(tokens, Sequence, str)
+        if not check_inner_types(tokens, Sequence, str):
+            raise IncorrectArgumentError("Incorrect input value")
 
         words = list(tokens)
         clean_words = []
@@ -356,7 +377,8 @@ class SentenceEncoder:
         Args:
             tokens (Sequence[str]): Sequence of string tokens.
         """
-        check_inner_types(tokens, Sequence, str)
+        if not check_inner_types(tokens, Sequence, str):
+            raise IncorrectArgumentError("Incorrect input value")
 
         for item in tokens:
             if item not in self._word2id:
@@ -372,7 +394,8 @@ class SentenceEncoder:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to encode.
         """
-        check_inner_types(sentences, Sequence, Sentence)
+        if not check_inner_types(sentences, Sequence, Sentence):
+            raise IncorrectArgumentError("Incorrect input value")
 
         for sentence in sentences:
             tokens = sentence.get_preprocessed()
@@ -393,8 +416,9 @@ def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
     Returns:
         float: Jaccard similarity score between the two sequences.
     """
-    check_type(sequence, Sequence)
-    check_type(other_sequence, Sequence)
+    if not all([check_type(sequence, Sequence),
+                check_type(other_sequence, Sequence)]):
+        raise IncorrectArgumentError("Incorrect input value")
 
     if not all([sequence, other_sequence]):
         return 0.0
@@ -444,8 +468,9 @@ class TextGraph:
             vertex1 (Sentence): First vertex.
             vertex2 (Sentence): Second vertex.
         """
-        check_type(vertex1, Sentence)
-        check_type(vertex2, Sentence)
+        if not all([check_type(vertex1, Sentence),
+                    check_type(vertex2, Sentence)]):
+            raise IncorrectArgumentError("Incorrect input value")
 
         if vertex2 == vertex1:
             raise TextGraphError("Vertexes must be different")
@@ -470,7 +495,8 @@ class TextGraph:
         Args:
             vertex (Sentence): Vertex to add to the graph.
         """
-        check_type(vertex, Sentence)
+        if not check_type(vertex, Sentence):
+            raise IncorrectArgumentError("Incorrect input value")
 
         if vertex not in self._vertices:
             self._vertices.append(vertex)
@@ -489,7 +515,8 @@ class TextGraph:
         Args:
             sentences (Sequence[Sentence]): Sequence of sentences to add.
         """
-        check_inner_types(sentences, Sequence, Sentence)
+        if not check_inner_types(sentences, Sequence, Sentence):
+            raise IncorrectArgumentError("Incorrect input value")
 
         for sentence in sentences:
             self._add_vertex(sentence)
@@ -510,7 +537,8 @@ class TextGraph:
         Returns:
             int: Number of similar vertices.
         """
-        check_type(vertex, Sentence)
+        if not check_type(vertex, Sentence):
+            raise IncorrectArgumentError("Incorrect input value")
 
         if vertex not in self._vertices:
             raise TextGraphError("No such vertex found")
@@ -542,8 +570,9 @@ class TextGraph:
         Returns:
             float: Similarity score between the two vertices.
         """
-        check_type(vertex1, Sentence)
-        check_type(vertex2, Sentence)
+        if not all([check_type(vertex1, Sentence),
+                    check_type(vertex2, Sentence)]):
+            raise IncorrectArgumentError("Incorrect input value")
 
         for vertex in [vertex1, vertex2]:
             if vertex not in self._vertices:
@@ -563,7 +592,8 @@ class TextGraph:
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest similarity score sum.
         """
-        check_number(n)
+        if not check_number(n):
+            raise IncorrectArgumentError("Incorrect input value")
 
         if not self._matrix:
             raise TextGraphError('No vertices in graph')
@@ -621,7 +651,8 @@ class NaiveSummarizer:
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
-        check_number(n)
+        if not check_number(n):
+            raise IncorrectArgumentError("Incorrect input value")
 
         return self._graph.get_top_n_sentences(n)
 
@@ -635,7 +666,8 @@ class NaiveSummarizer:
         Returns:
             str: Selected sentences in source order.
         """
-        check_number(n_sentences)
+        if not check_number(n_sentences):
+            raise IncorrectArgumentError("Incorrect input value")
 
         top_sentences = list(self._get_top_n_sentences(n_sentences))
         ordered_sentences = sorted(top_sentences, key=lambda x: x.get_position())
@@ -704,7 +736,8 @@ class TextRankSummarizer(NaiveSummarizer):
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
-        check_number(n)
+        if not check_number(n):
+            raise IncorrectArgumentError("Incorrect input value")
 
         sentences = sorted(zip(self._scores.keys(), self._scores.values()), key=lambda x: -x[1])
         return tuple(sentence[0] for sentence in sentences[:n])
@@ -723,8 +756,9 @@ class TextRankSummarizer(NaiveSummarizer):
             incidental_vertices (Sequence[Sentence]): Vertices related to the sentence.
             current_scores (dict[Sentence, float]): Current scores of all vertices.
         """
-        check_type(vertex, Sentence)
-        check_inner_types(incidental_vertices, Sequence, Sentence)
+        if not all([check_type(vertex, Sentence),
+                    check_inner_types(incidental_vertices, Sequence, Sentence)]):
+            raise IncorrectArgumentError("Incorrect input value")
         if not isinstance(current_scores, dict):
             raise IncorrectArgumentError("Incorrect input value")
 
